@@ -1,38 +1,22 @@
-# Tidelight — Phase 2.2.1
+# Tidelight — Phase 2.2.2 Release Readiness
 
-**Ride the glow.** Incremental continuation of the existing HTML5 game; no redesign. It is a standalone CrazyGames Basic Launch candidate. The v1 and Phase 2.1 archives are preserved separately.
+A stabilization and QA continuation of the Phase 2.2.1 HTML5 game. No new gameplay or redesign was introduced; changes are limited to defensive local-save normalization and accessibility state announcements/control labels. No CrazyGames monetization SDK is included.
 
-## Play
-Steer the lantern skiff on a contained 16:9 playfield for a 95-second voyage through Glowing Shoals, Moonglass Pass, Kelp Cathedral and Lantern Trench. Region palettes, scenery, obstacle patterns and pickup sets vary; speed and spawn frequency rise gradually.
+## Run
+Serve this directory statically (`python3 -m http.server 8000`) and open `http://localhost:8000/`. `index.html` is the launch-root entry point. No build step, backend, or third-party runtime dependency is required.
 
-- Desktop: ← / → or A / D; opposite directions cancel. Space or ↑ uses a charged Glow Burst for +25 score. Escape/P pauses.
-- Touch: drag horizontally in the playfield; tap the glowing Glow Burst button when charged. Top-right controls pause and sound.
-- Lights, pearls, prisms and fireflies have different point values and charge the burst. Four-pickup streak steps raise the score multiplier. Near misses award a small bonus; reef brushes subtract score and reset the streak.
-- Tideglass unlocks after 15 lifetime lights; Abyssal unlocks after a 350 best score. Select unlocked skiffs from the menu.
-- Four saved milestones. End-of-run stats include score, lights, best streak, near misses, reef brushes, regions and time.
-- The daily course uses a deterministic UTC date seed. Each new run refreshes it, including after UTC midnight while the page remains open. Players on the same UTC date get the same initial course sequence; there is no online leaderboard.
+## Controls
+Desktop: ← / → or A / D to steer, Space or ↑ for charged Glow Burst, Escape/P to pause. Touch: drag in the playfield; tap Glow Burst when charged. Sound and pause are in the top bar.
 
-## Run locally
-From this directory, serve the folder with any static server. Example: `python3 -m http.server 8000`, then visit `http://localhost:8000`. Root entry is `index.html`; keep relative paths. No build step, backend, network call or third-party runtime package is required.
+## QA status
+Automated Node VM integration and smoke tests pass. A real headless Chromium launch/pause/resume check passed with HTTP 200 and no page errors or failed requests. This was a desktop browser automation smoke check, not a full visual/browser matrix, physical-device test, screen-reader audit, performance profile, or CrazyGames Portal review. See `qa/TEST_REPORT.md` for exact scope, status and manual steps.
 
-## Saving and privacy
-Versioned localStorage holds best score, total lights, runs, unlocks, achievements, selected skiff and sound preference. The game migrates the v1 `tidelight-best` and `tidelight-sound` keys. No accounts, cloud save, analytics, personal-data collection or in-game advertising.
+## Package & changes
+The package is a clean ZIP with a single `tidelight/` root containing the launch-root `index.html`, runtime files, artwork, documentation and QA harness. The final SHA-256 and inventory are in `PROJECT_MANIFEST.md`. The manifest is outside the ZIP because it records the ZIP's own hash.
 
-## CrazyGames Basic Launch
-No CrazyGames SDK or advertising is integrated; no custom fullscreen control, external ads or cross-promotion. CrazyGames supplies fullscreen handling. Use the included three covers and the listing content in `publishing/STORE_LISTING.md`. Current CrazyGames submission guidance calls for landscape and portrait gameplay preview videos; those are not included and remain outstanding. Run the uploaded build in Developer Portal Preview before submission. Platform approval is not claimed.
+- Save data is schema-normalized on load; invalid JSON/types/ranges fall back safely, recognized legacy best/sound keys migrate, and values are bounded.
+- Rapidly changing HUD/toast content is not a live region. Discrete voyage, pause/resume, completion and region states use a dedicated polite status region.
+- Pause control accessible label and title follow the actual action (Pause/Resume).
 
-## Project files
-- `index.html`, `CSS/game.css` — runtime entry, responsive 16:9 stage, menus and HUD.
-- `JavaScript/game.js` — Canvas gameplay, input, saves, progression and UTC-seeded daily course.
-- `JavaScript/ads.js` — inert future platform-integration seam; no SDK or ad calls.
-- `artwork/` — three official-size cover JPGs. Large editable PNG masters are part of the source project but excluded from the runtime ZIP.
-- `publishing/STORE_LISTING.md` — accurate listing, controls, content-rating wording and screenshot plan.
-- `docs/` — Basic Launch checklist, compliance status, future-only SDK guidance.
-- `qa/phase2_runtime_test.cjs` — mocked Node VM integration and daily-seed tests.
-- `qa/runtime_smoke_test.cjs` — legacy lightweight launch/95-second/persistence smoke test; resolves the game path relative to its own file and runs from the project root.
-- `qa/package_validation.py` — standard-library ZIP/path/asset/dimension/size validator.
-- `qa/TEST_REPORT.md` — executed test results and explicit browser/Portal limitations.
-- `PROJECT_MANIFEST.md` — project and package inventory, byte sizes, hashes, build facts and test references. The manifest and sync log are workspace/docs files, not runtime files in the ZIP.
-
-## Phase 2.2.1 verification
-No gameplay changes were required. This pass repairs the legacy test harness path/mocks, corrects publishing age-rating language, and refreshes the hash/inventory manifest. Automated tests are mocked/local checks—not browser, device or Developer Portal QA.
+## Outstanding
+Full Chrome/Edge visual matrix and actual browser/device/audio/touch testing; assistive-technology review; Developer Portal Preview and submission review; gameplay preview videos. No CrazyGames approval is claimed.

@@ -1,38 +1,54 @@
-# Tidelight Phase 2.2.1 — Final Release-Integrity QA Report
+# Tidelight Phase 2.2.2 — Release Readiness & Browser QA
 
-**Build date:** 2026-12-19 (Asia/Dubai). **Release scope:** packaging, documentation and verification correction only; no gameplay redesign, no advertising SDK, and no cover-art changes. See `PROJECT_MANIFEST.md` for the exact final archive measurements, SHA-256, per-member inventory and hashes. The manifest is deliberately outside the runtime ZIP because a manifest containing its own ZIP hash would create a self-referential build; its permanent Google Drive location is documented there and in `STORAGE_SYNC_LOG.md`.
+**Date:** 2026-12-19 (Asia/Dubai). Scope: stabilize, verify and package only. No gameplay redesign, new gameplay, or monetization SDK.
 
-## A. Executed and passed
+## Outcome
 
-Commands run against the final Phase 2.2.1 source tree, from the project root:
-- `node --check JavaScript/game.js` — PASS.
-- `node --check JavaScript/ads.js` — PASS.
-- `node --check qa/phase2_runtime_test.cjs` — PASS.
-- `node --check qa/runtime_smoke_test.cjs` — PASS.
-- `node qa/phase2_runtime_test.cjs` — PASS using Node VM mocks for DOM, Canvas 2D, requestAnimationFrame, localStorage, audio and injectable UTC clock. It checks responsive 16:9 containment geometry (907×510, 1216×684, 800×450, 800×1200, 1080×607), v1 best/sound migration, opposed keyboard input, touch drag, pause/resume, sound toggle, Glow Burst, collision, 95-second run/four regions, stats, achievements and best-score save. Simulated 30 Hz and 144 Hz results match (score 128, Kelp Cathedral, one stored collectible). Daily challenge checks: same-date traces identical, dates distinct, replay resets, UTC rollover matches a fresh VM and displayed date. This is a mocked runtime test, not a browser test.
-- `node qa/runtime_smoke_test.cjs` — PASS from project root: launch, simulated 95-second update/render, result state and best-score persistence; no exceptions. The test resolves its game script relative to `__dirname`.
-- `python3 qa/package_validation.py ../Tidelight_Phase2_2_1_Basic_Launch.zip` — PASS on the exact final Phase 2.2.1 archive. Checks ZIP CRC, safe paths, local HTML/CSS references, three cover image dimensions, file count and archive/extracted size limits. The final archive's compressed size, extracted-byte total, regular-file/ZIP-entry counts and SHA-256 are recorded canonically in `PROJECT_MANIFEST.md`, independently remeasured from the final archive. No Phase 2.1 or earlier Phase 2.2 measurements are carried forward.
-- `unzip -t ../Tidelight_Phase2_2_1_Basic_Launch.zip` — PASS; no ZIP errors.
-- Independent final audit calculated archive SHA-256, extracted byte sum, regular-file count and SHA-256 for each ZIP member directly from the archive; compared final project-member content hashes to archived member hashes. See manifest inventory.
+| Check | Status | Evidence / scope |
+|---|---|---|
+| Save normalization | PASS | Node VM tested malformed JSON, huge numeric values, negative/nonnumeric counters, invalid unlocks/achievements/skin/sound; safe fallback and normalization verified. |
+| Existing gameplay runtime tests | PASS | `node qa/phase2_runtime_test.cjs`: full simulated 95-second run, controls, pause/resume, sound, collisions, Glow Burst, 4 regions, stats, achievements, saved best, date-seeded sequences and refresh-rate comparison. VM mocks, not visual browser tests. |
+| Existing smoke test | PASS | `node qa/runtime_smoke_test.cjs`: launch, simulated 95s, results/save, no exceptions. |
+| Chromium browser smoke | PASS | Headless Chromium 153, local HTTP server: HTTP 200, game launch, pause/resume status messages and correct changing pause labels; zero page errors and failed requests. |
+| Package integrity / assets | PASS | `python3 qa/package_validation.py` and independent ZIP audit; clean archive and local relative assets. See manifest. |
+| Desktop visual review | NOT TESTED | Browser automation ran, but no documented human visual/legibility review. |
+| Edge/Safari/Firefox; mobile physical devices; real audio/touch | NOT TESTED | No claim made. |
+| Accessibility technology | NOT TESTED | No screen-reader/keyboard-only specialist audit. Discrete status announcements and labels are code-reviewed and smoke-tested only. |
+| Performance/memory profiling | NOT TESTED | No profiling run. |
+| CrazyGames Developer Portal Preview / submission / approval | NOT TESTED | Requires account/portal workflow. No approval claimed. Landscape/portrait gameplay preview videos remain outstanding. |
+| GitHub commit/push | NOT PERFORMED | No authenticated Git write/commit was performed. Existing public repo was inspected; published `main` source matched the Phase 2.2.1 extracted runtime files before this working-copy change. |
+| Google Drive backup | PASS | Uploaded package and README, QA report, manifest and changelog to the existing `tidelight` project folder. Drive reported ZIP size 1,063,562 bytes; downloaded Drive ZIP matches local byte-for-byte (MD5 `507523281f10fcd415b0ad4984c59b11`, SHA-256 `a0182b99894a96890d96fe42ca394dd6474cfe8cfac0c0e83b1220dbce8c4e8d`). Metadata and all five document sizes verified. |
 
-No automated check failed in this final run. Historical Phase 2.1 and Phase 2.2 package measurements are not used as evidence for this archive.
+## Browser smoke reproduction
 
-## B. Executed and failed
+1. Serve the project root: `python3 -m http.server 8000`.
+2. Open `http://localhost:8000/` in Chromium/Chrome.
+3. Confirm menu appears; click **Set sail**; confirm HUD appears and pause button label is **Pause game**.
+4. Click pause; confirm pause screen, **Resume game** label and polite status announcement.
+5. Resume; confirm gameplay returns, button label returns to **Pause game**, status reports resumed.
+6. Inspect console and network for page errors/failed local resources.
 
-- None in the final Phase 2.2.1 audit run.
+Automated browser run performed this flow on headless Chromium at 1280×800. It did not exercise the entire 95-second run in a real browser; that scenario ran in the mocked Node VM harness.
 
-## C. Not executed
+## Manual QA still recommended
 
-- None of the commands in section A are claimed unexecuted. The Drive ZIP's metadata confirmation is recorded in `STORAGE_SYNC_LOG.md`; this audit does not claim downloaded-byte/hash comparison of the Drive ZIP.
+- Chrome and Edge, desktop landscape and narrow/portrait viewport: confirm canvas containment, no clipped controls/text, legible HUD and overlays.
+- Full 95-second real-browser voyage: steer with arrows/A-D and pointer/touch, collect lights, test collisions and Glow Burst, observe all regions and game-over/restart/save.
+- Pause via button, Escape and P; test tab/focus behavior and browser visibility changes.
+- Toggle sound after a user gesture; verify browser audio behavior.
+- Test malformed and legacy localStorage by setting/removing `tidelight-save`, `tidelight-best`, and `tidelight-sound`; confirm no uncaught errors.
+- Use an actual touchscreen and screen reader; test focus order, button names, discrete status updates and reduced-motion/zoom behavior.
+- Run the ZIP in CrazyGames Developer Portal Preview; verify metadata, orientation prompts and platform integration; obtain landscape and portrait gameplay preview videos.
 
-## D. Requires real browser/device testing
+## Changes in this candidate
 
-Not performed: graphical Chrome/Edge/Safari/Firefox testing, real visual/responsive legibility review, browser console/network inspection, physical touchscreen and audio testing, assistive-technology QA, memory/performance profiling or device-specific testing. Node VM mocks do not establish these results.
+- Defensive save loading validates object shape, counters, unlock/achievement identifiers, selected skin and sound state; caps counters and falls back safely.
+- Dedicated polite status region for discrete state changes; dynamic HUD and ephemeral toast are not live regions.
+- Pause button accessible label/title reflects pause versus resume; pause/completion move focus to actionable result controls.
 
-## E. Requires CrazyGames Portal verification
+## Release blockers / limitations
 
-Not performed: Developer Portal Preview, platform upload/accounting, final live metadata and orientation prompts, submission/review, acceptance or publication. No approval is claimed. Actual-gameplay landscape and portrait preview videos remain outstanding per the reviewed submission guidance.
-
-## Package-validation scope and Drive status
-
-The Phase 2.2.1 package validator defaults to `../Tidelight_Phase2_2_1_Basic_Launch.zip` relative to this project location (unless an archive path is explicitly supplied), preventing an accidental default run against a Phase 2.1 artifact. Final archive metrics are recorded once in `PROJECT_MANIFEST.md`; do not use stale Phase 2.1/2.2 values. Drive upload verification details and file IDs are in `STORAGE_SYNC_LOG.md` and the manifest. Previous releases are retained, and no local files were deleted before upload verification.
+1. Portal validation and platform approval are outstanding.
+2. Actual device, cross-browser, assistive-technology and performance QA are outstanding.
+3. Gameplay preview videos are outstanding.
+4. GitHub push/commit is not part of verified actions; use reviewed working copy and retain prior release artifacts.
