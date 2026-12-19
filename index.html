@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#07162b"><meta name="description" content="Guide a lantern skiff through four shifting bioluminescent regions. Chain lights, unlock boats and master today's shared current.">
+<title>Tidelight — Ride the glow</title><link rel="stylesheet" href="CSS/game.css">
+</head>
+<body><main id="shell" aria-label="Tidelight game">
+  <header class="topbar"><div class="brand"><span class="brand-dot"></span><span>TIDELIGHT</span></div><div class="top-actions"><button id="soundBtn" class="icon-btn" aria-label="Toggle sound" title="Sound" aria-pressed="true">♫</button><button id="pauseBtn" class="icon-btn" aria-label="Pause game" title="Pause">Ⅱ</button></div></header>
+  <section class="stage" aria-label="Play area"><canvas id="game" aria-label="Tidelight gameplay. Steer left or right to collect lights and avoid reef rocks." tabindex="0"></canvas>
+    <div class="hud" id="hud" hidden aria-live="polite"><div class="hud-card"><span class="hud-label">VOYAGE GLOW</span><strong id="score">0</strong><small id="comboLabel">Find a light to begin a streak</small></div><div class="hud-center"><span id="stageName">GLOWING SHOALS</span><div class="progress"><i id="progressFill"></i></div><small id="dailyLabel">TODAY'S CURRENT</small></div><div class="hud-card right"><span class="hud-label">BEST</span><strong id="best">0</strong><small id="regionStat">Region 1 / 4</small></div></div>
+    <div class="overlay" id="overlay"><div class="panel"><div class="eyebrow"><span class="spark">✦</span> A midnight reef adventure</div><h1 id="panelTitle">Ride the glow.</h1><p id="panelCopy">Steer your skiff through a living reef. Gather drifting lights, keep your streak alive, and see how far the current takes you.</p><div class="control-hint"><span class="keycap">←</span><span class="keycap">→</span><span class="hint-text">or A / D to steer</span><span class="touch-hint">Drag across the water to steer</span></div><button id="mainBtn" class="primary">Set sail <span>→</span></button><button id="skinBtn" class="skin-select" aria-label="Select unlocked skiff cosmetic">Skiff: Pearl <span class="skin-dot"></span></button><div id="resultStats" class="result-stats" hidden></div><div id="achievementList" class="achievement-list" aria-live="polite"></div><div class="meta-row"><span>✧ <b id="bestMeta">Best 0</b></span><span>⌁ <b id="dailyMeta">Daily current</b></span></div><div class="unlock-hint" id="unlockHint">Gather lights to unlock new skiffs</div></div></div>
+    <div class="toast" id="toast" aria-live="polite"></div><div class="region-flash" id="regionFlash" aria-hidden="true"></div>
+    <button class="boost-meter" id="boostMeter" type="button" aria-label="Use Glow Burst when charged" disabled hidden><span>GLOW BURST · SPACE / ↑</span><i><b id="boostFill"></b></i></button>
+    <div class="touch-help" id="touchHelp">DRAG TO STEER · TAP GLOW BURST WHEN CHARGED</div>
+  </section>
+  <footer class="bottombar"><span>Collect lights · weave through the reef · keep your streak</span><span class="footer-right">A little calm in the deep <i>✦</i></span></footer>
+</main><script src="JavaScript/ads.js"></script><script src="JavaScript/game.js"></script></body></html>
